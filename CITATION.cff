@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "lazy-nqs-scaling-laws: code for 'Theory of scaling laws for lazy training dynamics of neural quantum states'"
+authors:
+  - family-names: "Lotrič"
+    given-names: "Tevž"
+  - family-names: "Parameswaran"
+    given-names: "S. A."
+  - family-names: "Pandey"
+    given-names: "Akshat"
+license: MIT
+repository-code: "https://github.com/Oxford-QCMT-Parameswaran/lazy-nqs-scaling-laws"
+preferred-citation:
+  type: article
+  title: "Theory of scaling laws for lazy training dynamics of neural quantum states"
+  authors:
+    - family-names: "Lotrič"
+      given-names: "Tevž"
+    - family-names: "Parameswaran"
+      given-names: "S. A."
+    - family-names: "Pandey"
+      given-names: "Akshat"
+  journal: "arXiv preprint"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.xxxxx"
+  year: 2026

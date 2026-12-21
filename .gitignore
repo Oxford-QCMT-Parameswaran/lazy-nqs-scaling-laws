@@ -1,0 +1,16 @@
+# raw outputs of the compute scripts (large; not part of the repository)
+runs/
+# figures rebuilt locally
+figures/output/
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+# LaTeX by-products of the Fig. 7 sketch
+figures/*.aux
+figures/*.log
+# OS
+.DS_Store

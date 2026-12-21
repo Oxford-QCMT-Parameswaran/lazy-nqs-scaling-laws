@@ -1,0 +1,5 @@
+% Minimal stand-in for the package type1cm, which matplotlib's usetex always loads but small TeX installations
+% (e.g. TeX Live basic) lack.  It loads the LaTeX base package fix-cm, which does the same: Computer Modern at any size.
+% Used only when the real type1cm is not installed (figures/style.py puts this folder at the end of TEXINPUTS).
+\ProvidesPackage{type1cm}[2026/12/15 stand-in loading fix-cm]
+\RequirePackage{fix-cm}

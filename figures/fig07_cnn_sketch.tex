@@ -1,0 +1,146 @@
+% Figure 7 of the paper (Appendix F): the networks used in this work, drawn for N = 5 spins and D = 3 hidden layers.
+% (a) MLP of width C, Eq. (13); (b) CNN, Eq. (33): C channels at each of the N positions; (c) one link = a C x C matrix.
+% Drawn at its final size, 17.6 cm wide (a two-column figure of revtex4-2), in the fonts of the paper (Computer Modern);
+% the page is cut to the picture.  Build, from the repository root:
+%     mkdir -p figures/output && pdflatex -output-directory figures/output figures/fig07_cnn_sketch.tex
+% -> figures/output/fig07_cnn_sketch.pdf
+\documentclass[10pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{calc,decorations.pathreplacing,arrows.meta}
+\pagestyle{empty}
+\definecolor{rib}{HTML}{3B6FB6}   % links (weights)
+\definecolor{acc}{HTML}{C0471F}   % the width C
+\definecolor{ink}{HTML}{222222}
+\definecolor{mute}{HTML}{6B6B6B}
+
+% geometry of a stack of C neurons, drawn "into the page"
+\def\ux{0.185}\def\uy{0.055}       % one step along the channel direction
+\def\K{5}                         % a stack spans K steps
+\def\rad{0.085}                   % neuron radius
+\pgfmathsetmacro{\Kx}{\K*\ux}\pgfmathsetmacro{\Ky}{\K*\uy}
+\pgfmathsetmacro{\hx}{0.5*\K*\ux}\pgfmathsetmacro{\hy}{0.5*\K*\uy}
+
+% \stack{x}{y}: C neurons, front one at (x,y)
+\newcommand{\stack}[2]{%
+  \draw[nrn] ({#1+\K*\ux},{#2+\K*\uy}) circle (\rad);
+  \foreach \k in {3.25,3.6,3.95} \fill[ink] ({#1+\k*\ux},{#2+\k*\uy}) circle (0.014);
+  \foreach \k in {2,1,0} \draw[nrn] ({#1+\k*\ux},{#2+\k*\uy}) circle (\rad);
+}
+% \ribbon{x1}{y1}{x2}{y2}{opacity}: all links from the stack at (x1,y1) to the stack at (x2,y2)
+\newcommand{\ribbon}[5]{%
+  \fill[rib,fill opacity=#5] ({#1},{#2+\rad}) -- ({#1+\Kx},{#2+\Ky+\rad}) -- ({#3+\Kx},{#4+\Ky-\rad}) -- ({#3},{#4-\rad}) -- cycle;
+}
+% \fan{x}{y}{x2}{y2}{opacity}: links between the single node at (x,y) and the stack at (x2,y2); #6 = +1 (node below) or -1 (above)
+\newcommand{\fan}[6]{%
+  \fill[rib,fill opacity=#5] ({#1},{#2+#6*0.15}) -- ({#3},{#4-#6*\rad}) -- ({#3+\Kx},{#4+\Ky-#6*\rad}) -- cycle;
+}
+% \spin{x}{y}{dir}: an input spin, dir = +1 (up) or -1 (down)
+\newcommand{\spin}[3]{%
+  \draw[ink,line width=0.5pt,fill=white] ({#1},{#2}) circle (0.15);
+  \draw[ink,line width=0.6pt,-{Stealth[length=2.6pt,width=2.6pt]}] ({#1},{#2-#3*0.095}) -- ({#1},{#2+#3*0.115});
+}
+
+\begin{document}
+\setbox0\hbox{%
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,
+    nrn/.style={ink,line width=0.45pt,fill=white},
+    lab/.style={font=\footnotesize,text=ink},
+    every node/.style={inner sep=1.5pt}]
+  % layer heights
+  \def\yi{0}\def\ya{1.35}\def\yb{2.65}\def\yc{3.95}\def\yo{5.15}
+
+  % ------------------------------------------------------------------ (a) MLP
+  \begin{scope}[shift={(0.75,0)}]
+    \def\xs{0.54}                               % front neuron of the single stack; inputs sit at 0, 0.5, ..., 2
+    \pgfmathsetmacro{\xo}{\xs+\hx}
+    \foreach \i in {0,...,4} {\fan{0.5*\i}{\yi}{\xs}{\ya}{0.30}{1}}
+    \ribbon{\xs}{\ya}{\xs}{\yb}{0.5}
+    \ribbon{\xs}{\yb}{\xs}{\yc}{0.5}
+    \fan{\xo}{\yo}{\xs}{\yc}{0.5}{-1}
+    \foreach \i/\d in {0/1,1/-1,2/1,3/1,4/-1} {\spin{0.5*\i}{\yi}{\d}}
+    \stack{\xs}{\ya}\stack{\xs}{\yb}\stack{\xs}{\yc}
+    \draw[ink,line width=0.5pt,fill=white] (\xo,\yo) circle (0.15);
+    \node[lab,above] at (\xo,\yo+0.17) {$f_\theta(s)$};
+    \node[lab] at (1.0,\yi-0.42) {$s_1\ \cdots\ s_N$};
+    \foreach \y/\l in {\ya/1,\yb/2,\yc/3} \node[lab,left] at (\xs-0.22,\y+\hy) {$h^{(\l)}$};
+    % the width
+    \draw[acc,line width=0.6pt,decorate,decoration={brace,amplitude=3pt}]
+        ({\xs+\Kx+0.05},{\yb+\Ky-0.17}) -- ({\xs+0.05},{\yb-0.17});
+    \node[lab,text=acc,anchor=west] at ({\xs+\Kx+0.12},{\yb+\hy-0.2}) {$C$ neurons};
+    \node[font=\small,anchor=west] at (-0.75,5.95) {\textbf{(a)}\ \ MLP};
+  \end{scope}
+
+  % ------------------------------------------------------------------ (b) CNN
+  \begin{scope}[shift={(4.75,0)}]
+    \def\dx{1.55}
+    % links: far pairs first, so that the strong (near) ones lie on top
+    \foreach \dd in {4,3,2,1,0} {
+      \pgfmathsetmacro{\op}{0.55*exp(-\dd/1.0)}
+      \foreach \rp in {0,...,4} \foreach \r in {0,...,4} {
+        \pgfmathtruncatemacro{\ad}{abs(\r-\rp)}
+        \ifnum\ad=\dd
+          \fan{\dx*\rp+\hx}{\yi}{\dx*\r}{\ya}{\op}{1}
+          \ribbon{\dx*\rp}{\ya}{\dx*\r}{\yb}{\op}
+          \ribbon{\dx*\rp}{\yb}{\dx*\r}{\yc}{\op}
+        \fi
+      }
+    }
+    \pgfmathsetmacro{\xo}{2*\dx+\hx}
+    \foreach \r in {0,...,4} {\fan{\xo}{\yo}{\dx*\r}{\yc}{0.22}{-1}}
+    % the one link shown in (c): r' = 4 in layer 2  ->  r = 5 in layer 3
+    \draw[ink,line width=0.6pt,densely dashed] ({\dx*3},{\yb+\rad}) -- ({\dx*3+\Kx},{\yb+\Ky+\rad}) -- ({\dx*4+\Kx},{\yc+\Ky-\rad}) -- ({\dx*4},{\yc-\rad}) -- cycle;
+    \coordinate (zoomfrom) at ({\dx*3.5+\Kx},{0.5*\yb+0.5*\yc+\Ky});
+    \foreach \r/\d in {0/1,1/-1,2/1,3/1,4/-1} {
+      \spin{\dx*\r+\hx}{\yi}{\d}
+      \stack{\dx*\r}{\ya}\stack{\dx*\r}{\yb}\stack{\dx*\r}{\yc}
+    }
+    \foreach \r in {1,...,5} \node[lab] at ({\dx*(\r-1)+\hx},\yi-0.42) {$s_{\r}$};
+    \draw[ink,line width=0.5pt,fill=white] (\xo,\yo) circle (0.15);
+    \node[lab,above] at (\xo,\yo+0.17) {$f_\theta(s)$};
+    \foreach \y/\l in {\ya/1,\yb/2,\yc/3} \node[lab,left] at (-0.22,\y+\hy) {$h^{(\l)}_r$};
+    % position axis
+    \draw[mute,line width=0.5pt,-{Stealth[length=3.5pt,width=3pt]}] (\hx-0.2,\yi-0.85) -- ({4*\dx+\hx+0.2},\yi-0.85);
+    \node[lab,text=mute,fill=white,inner sep=2.5pt] at ({2*\dx+\hx},\yi-0.85) {position $r=1,\dots,N$};
+    % the width
+    \draw[acc,line width=0.6pt,decorate,decoration={brace,amplitude=3pt}]
+        ({4*\dx+\Kx+0.05},{\ya+\Ky-0.17}) -- ({4*\dx+0.05},{\ya-0.17});
+    \node[lab,text=acc,anchor=west] at ({4*\dx+\Kx+0.12},{\ya+\hy-0.2}) {$C$ channels};
+    \node[font=\small,anchor=west] at (-1.0,5.95) {\textbf{(b)}\ \ CNN};
+  \end{scope}
+
+  % ------------------------------------------------------------------ (c) one link
+  \begin{scope}[shift={(13.7,0)}]
+    \def\yl{2.75}\def\yu{4.25}\def\st{0.46}
+    \draw[mute,line width=0.5pt,rounded corners=3pt] (-0.5,1.5) rectangle (3.65,5.25);
+    \draw[mute,line width=0.4pt,densely dashed] (zoomfrom) -- (-0.5,3.5);
+    \foreach \a in {0,1,2,3,5.4} \foreach \b in {0,1,2,3,5.4}
+      \draw[rib,line width=0.35pt,opacity=0.75] ({\st*\a},\yl+0.13) -- ({\st*\b},\yu-0.13);
+    \foreach \y in {\yl,\yu} {
+      \foreach \a in {0,1,2,3,5.4} \draw[nrn] ({\st*\a},\y) circle (0.11);
+      \foreach \a in {3.9,4.2,4.5} \fill[ink] ({\st*\a},\y) circle (0.016);
+    }
+    \draw[acc,line width=0.6pt,decorate,decoration={brace,amplitude=3pt}] (-0.11,\yu+0.2) -- ({5.4*\st+0.11},\yu+0.2);
+    \node[lab,text=acc,anchor=south] at ({2.7*\st},\yu+0.3) {$C$};
+    \node[lab,anchor=west] at ({5.4*\st+0.17},\yu) {$h^{(l)}_{r}$};
+    \node[lab,anchor=west] at ({5.4*\st+0.17},\yl) {$h^{(l-1)}_{r'}$};
+    \node[lab,anchor=north,align=center] at (1.575,\yl-0.27) {weights $\sqrt{T_{rr'}/C}\;W_{l,rr'}$\\[1pt] $W_{l,rr'}\in\mathbb R^{C\times C}$};
+    % shading legend
+    \foreach \dd in {0,1,2,3} {
+      \pgfmathsetmacro{\op}{0.55*exp(-\dd/1.0)}
+      \fill[rib,fill opacity=\op] ({-0.45+0.6*\dd},0.6) rectangle ++(0.32,0.32);
+      \draw[mute,line width=0.3pt] ({-0.45+0.6*\dd},0.6) rectangle ++(0.32,0.32);
+      \node[lab,text=mute] at ({-0.29+0.6*\dd},0.36) {$\dd$};
+    }
+    \node[lab,text=mute,anchor=west] at (1.85,0.36) {$|r-r'|$};
+    \node[lab,anchor=west] at (1.85,0.76) {shade $\propto T_{rr'}$};
+    \node[lab,anchor=west] at (-0.5,-0.42) {wide:\ \ \textcolor{acc}{$C\to\infty$}\ \ at fixed $N$};
+    \node[font=\small,anchor=west] at (-0.7,5.95) {\textbf{(c)}\ \ one link};
+  \end{scope}
+\end{tikzpicture}}
+\pdfpagewidth=\dimexpr\wd0+4pt\relax
+\pdfpageheight=\dimexpr\ht0+\dp0+4pt\relax
+\hoffset=\dimexpr-1in+2pt\relax
+\voffset=\dimexpr-1in+2pt\relax
+\shipout\box0
+\end{document}
