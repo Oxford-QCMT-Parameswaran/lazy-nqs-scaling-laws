@@ -4,7 +4,7 @@ Welcome! This repository is the companion code to the paper
 
 > **Theory of scaling laws for lazy training dynamics of neural quantum states**
 > Tevž Lotrič, S. A. Parameswaran, and Akshat Pandey
-> [arXiv:2612.xxxxx](https://arxiv.org/abs/2612.xxxxx)
+> [arXiv:2612.35604](https://arxiv.org/abs/2612.35604)
 
 It contains everything needed to redraw every figure of the paper from the processed results, and the code and exact settings
 used to compute those results in the first place.
@@ -103,10 +103,14 @@ If you use this code, please cite the paper:
 
 ```bibtex
 @article{lotric2026lazy,
-  title   = {Theory of scaling laws for lazy training dynamics of neural quantum states},
-  author  = {Lotri{\v{c}}, Tev{\v{z}} and Parameswaran, S. A. and Pandey, Akshat},
-  journal = {arXiv preprint arXiv:2612.xxxxx},
-  year    = {2026}
+  title         = {Theory of scaling laws for lazy training dynamics of neural quantum states},
+  author        = {Lotri{\v{c}}, Tev{\v{z}} and Parameswaran, S. A. and Pandey, Akshat},
+  journal       = {arXiv preprint arXiv:2612.35604},
+  eprint        = {2612.35604},
+  archivePrefix = {arXiv},
+  primaryClass  = {cond-mat.dis-nn},
+  url           = {https://arxiv.org/abs/2612.35604},
+  year          = {2026}
 }
 ```
 

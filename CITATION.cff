@@ -23,5 +23,6 @@ preferred-citation:
   journal: "arXiv preprint"
   identifiers:
     - type: other
-      value: "arXiv:2612.xxxxx"
+      value: "arXiv:2612.35604"
+  url: "https://arxiv.org/abs/2612.35604"
   year: 2026
